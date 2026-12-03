@@ -570,13 +570,13 @@ class ExtraInfo(BaseModel):
     """
     Version of the source application/agent.
     """
-    actor_name: Optional[str] = None
+    user_name: Optional[str] = None
     """
     Name of subject actor/service account.
     """
-    actor_group: Optional[str] = None
+    user_group: Optional[str] = None
     """
-    The group of subject actor.
+    The group of subject user/actor.
     """
     source_region: Optional[str] = None
     """
@@ -646,6 +646,10 @@ class ChatCompletionsGuard(BaseModel):
     """
     For gateway-like integrations with multi-tenant support.
     """
+    span_id: Optional[str] = None
+    """
+    Unique identifier for the span in distributed tracing, used to track and correlate AI events across the request lifecycle.
+    """
     event_type: Optional[Literal["input", "output", "tool_input", "tool_output", "tool_listing"]] = "input"
     """
     (AIDR) Event Type.
@@ -657,6 +661,50 @@ class ChatCompletionsGuard(BaseModel):
     extra_info: Optional[ExtraInfo] = None
     """
     (AIDR) Logging schema.
+    """
+    input_fpe_context: Optional[str] = None
+    """
+    FPE (Format Preserving Encryption) context from a previous guard request. When provided, the encrypted input will be unredacted before processing.
+    """
+    session_id: Annotated[Optional[str], Field(max_length=256)] = None
+    """
+    Session identifier for correlating multiple API calls within one logical session.
+    """
+    conversation_id: Annotated[Optional[str], Field(max_length=256)] = None
+    """
+    Groups related prompts and responses within a session.
+    """
+    image_file_name: Annotated[Optional[str], Field(max_length=512)] = None
+    """
+    Target process image file name from endpoint network inspection.
+    """
+    process_sha256: Annotated[Optional[str], Field(max_length=128)] = None
+    """
+    Hex-encoded SHA256 of the target process image.
+    """
+    process_tags: Optional[list[str]] = None
+    """
+    Sensor process tag identifiers associated with the originating process.
+    """
+    agent_type: Optional[Literal["code-assistant", "chatbot", "subagent"]] = None
+    """
+    Classification of the AI agent originating this request.
+    """
+    is_agent: Optional[bool] = None
+    """
+    Whether the source is an AI coding or agentic agent.
+    """
+    process_id: Annotated[Optional[str], Field(max_length=128)] = None
+    """
+    OS-level process identifier or caller-defined process key.
+    """
+    hostname: Annotated[Optional[str], Field(max_length=253)] = None
+    """
+    Hostname of the endpoint or server originating this request.
+    """
+    domain: Annotated[Optional[str], Field(max_length=253)] = None
+    """
+    Domain of the target AI application or service.
     """
 
 
